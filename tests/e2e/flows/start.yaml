@@ -1,0 +1,6 @@
+appId: com.xlizer1.till
+name: The app starts
+---
+- launchApp
+- assertVisible: Till
+- takeScreenshot: start
