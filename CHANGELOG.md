@@ -2,6 +2,10 @@
 
 Versions follow [semantic versioning](https://semver.org). `package.json` holds the version; Android's version code is calculated from it.
 
+## 0.9.1
+
+- Sheets can be pulled down from anywhere, not only from the top.
+
 ## 0.9.0
 
 - The app has its logo, and a launch screen that fades into home.

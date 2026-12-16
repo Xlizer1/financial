@@ -10,7 +10,15 @@ module.exports = [
   ...expo,
   { ignores: ['android/**', 'dist/**', 'coverage/**'] },
   layer('domain', '^(?!\\./)', 'The domain imports nothing outside itself.'),
-  layer('application', '^(?!\\./|\\.\\./domain/)', 'The application layer imports only the domain.'),
+  layer(
+    'application',
+    '^(?!\\./|\\.\\./domain/)',
+    'The application layer imports only the domain.',
+  ),
   layer('infrastructure', '/ui/', 'Infrastructure does not know about the UI.'),
-  layer('ui', '/infrastructure/', 'The UI reaches infrastructure only through the application layer.'),
+  layer(
+    'ui',
+    '/infrastructure/',
+    'The UI reaches infrastructure only through the application layer.',
+  ),
 ];

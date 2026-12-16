@@ -1,10 +1,5 @@
 import { StyleSheet, View } from 'react-native';
-import Animated, {
-  FadeIn,
-  FadeOut,
-  useAnimatedStyle,
-  withSpring,
-} from 'react-native-reanimated';
+import Animated, { FadeIn, FadeOut, useAnimatedStyle, withSpring } from 'react-native-reanimated';
 
 import { categoryTotals, type CategoryTotal, type Cycle } from '../domain/cycle';
 import { formatDinar } from '../domain/dinar';
