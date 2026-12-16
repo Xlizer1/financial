@@ -11,26 +11,43 @@ import { formatDinar } from '../domain/dinar';
 import { UNKNOWN } from '../domain/entry';
 import { shortDate } from './labels';
 import { FADE, GLIDE, REFLOW } from './motion';
-import { Txt } from './parts';
+import { ArrowButton, Txt } from './parts';
 import { useColors } from './theme';
 
+type Props = {
+  cycle: Cycle;
+  /** Missing when there is no older or newer cycle. */
+  onOlder?: () => void;
+  onNewer?: () => void;
+};
+
 /** Where the money of one cycle went, biggest first. */
-export function Breakdown({ cycle }: { cycle: Cycle }) {
+export function Breakdown({ cycle, onOlder, onNewer }: Props) {
   const totals = categoryTotals(cycle.entries);
   const spent = totals.reduce((sum, { total }) => sum + total, 0);
   const period = cycle.to
-    ? `${shortDate(cycle.from)} – ${shortDate(cycle.to)}`
+    ? `from ${shortDate(cycle.from)} to ${shortDate(cycle.to)}`
     : `since ${shortDate(cycle.from)}`;
 
   return (
     <View style={styles.section}>
-      <View>
-        <Txt size={20} bold accessibilityRole="header">
-          Where it went
-        </Txt>
-        <Txt color="soft">
-          {spent ? `${formatDinar(spent)} ${period}` : 'Nothing yet. Tap below when you pay for something.'}
-        </Txt>
+      <View style={styles.heading}>
+        <View style={styles.shrink}>
+          <Txt size={20} bold accessibilityRole="header">
+            Where it went
+          </Txt>
+          <Txt color="soft">
+            {spent || cycle.to
+              ? `${formatDinar(spent)} ${period}`
+              : 'Nothing yet. Tap below when you pay for something.'}
+          </Txt>
+        </View>
+        {(onOlder || onNewer) && (
+          <View style={styles.arrows}>
+            <ArrowButton label="Earlier salary" sign="‹" onPress={onOlder} />
+            <ArrowButton label="Later salary" sign="›" onPress={onNewer} />
+          </View>
+        )}
       </View>
       {totals.map((row) => (
         <Row key={row.category} row={row} share={row.total / (totals[0]?.total ?? 1)} />
@@ -74,6 +91,8 @@ function Row({ row: { category, total, count }, share }: { row: CategoryTotal; s
 
 const styles = StyleSheet.create({
   section: { gap: 16 },
+  heading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  arrows: { flexDirection: 'row' },
   row: { gap: 6 },
   rowText: { flexDirection: 'row', justifyContent: 'space-between', gap: 16 },
   shrink: { flexShrink: 1 },

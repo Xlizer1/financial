@@ -3,10 +3,11 @@ import { StyleSheet, View } from 'react-native';
 import type { Day } from '../domain/day';
 import { formatDinar } from '../domain/dinar';
 import { balance, type Entry } from '../domain/entry';
-import { nextPayday, perDay } from '../domain/payday';
+import { nextPayday, perDay, salaryDue } from '../domain/payday';
 import { dayLabel, shortDate } from './labels';
-import { Button, Txt } from './parts';
+import { Button, Press, Txt } from './parts';
 import { RollingNumber } from './RollingNumber';
+import { TAP_TARGET } from './theme';
 
 type Props = {
   entries: Entry[];
@@ -14,27 +15,32 @@ type Props = {
   payday: number;
   lastCount: Day | null;
   onCount: () => void;
+  onSalary: () => void;
+  onChangePayday: () => void;
 };
 
 /** What should be in the wallet, and how far it has to go. */
-export function Balance({ entries, today, payday, lastCount, onCount }: Props) {
+export function Balance(props: Props) {
+  const { entries, today, payday, lastCount, onCount, onSalary, onChangePayday } = props;
   const left = balance(entries);
+  const due = salaryDue(entries, today, payday);
+
   return (
     <View>
       <Txt color="soft">You should have</Txt>
       <RollingNumber value={left} color={left < 0 ? 'alert' : 'ink'} />
-      <View style={styles.below}>
-        {left < 0 ? (
-          <Txt>You logged more than you had.</Txt>
-        ) : (
+      {left < 0 && <Txt style={styles.below}>You logged more than you had. Count to fix it.</Txt>}
+      {due && <Button label="Salary arrived" onPress={onSalary} style={styles.salary} />}
+      {!due && left >= 0 && (
+        <Press accessibilityHint="Changes your payday" onPress={onChangePayday} style={styles.daily}>
           <Txt>
             {formatDinar(perDay(entries, today, payday))} a day until{' '}
-            {shortDate(nextPayday(entries, today, payday))}
+            <Txt style={styles.link}>{shortDate(nextPayday(entries, today, payday))}</Txt>
           </Txt>
-        )}
-      </View>
+        </Press>
+      )}
       <View style={styles.count}>
-        <Button label="Count my money" outline={lastCount === today} onPress={onCount} />
+        <Button label="Count my money" outline={due || lastCount === today} onPress={onCount} />
         {lastCount && (
           <Txt size={14} color="soft" style={styles.lastCount}>
             Last count: {dayLabel(lastCount, today).toLowerCase()}
@@ -46,7 +52,10 @@ export function Balance({ entries, today, payday, lastCount, onCount }: Props) {
 }
 
 const styles = StyleSheet.create({
-  below: { marginTop: 4 },
-  count: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 24 },
+  below: { marginTop: 8 },
+  daily: { alignSelf: 'flex-start', minHeight: TAP_TARGET, justifyContent: 'center' },
+  link: { textDecorationLine: 'underline' },
+  salary: { marginTop: 16 },
+  count: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 12 },
   lastCount: { flex: 1 },
 });

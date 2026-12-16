@@ -12,7 +12,7 @@ import type { Details } from '../application/ledger';
 import { cycles } from '../domain/cycle';
 import { type Day, toDay } from '../domain/day';
 import { formatDinar } from '../domain/dinar';
-import type { Entry } from '../domain/entry';
+import { type Entry, SALARY } from '../domain/entry';
 import { Balance } from './Balance';
 import { Breakdown } from './Breakdown';
 import { CategoryTiles } from './CategoryTiles';
@@ -23,6 +23,7 @@ import { dayLabel } from './labels';
 import { GLIDE, REFLOW } from './motion';
 import { Notice, type NoticeContent } from './Notice';
 import { Txt } from './parts';
+import { PaydaySheet } from './PaydaySheet';
 import { GUTTER, useColors } from './theme';
 import type { Apply } from './useLedger';
 
@@ -57,14 +58,20 @@ export function HomeScreen({ entries, payday, lastCount, today, apply }: Props) 
   const insets = useSafeAreaInsets();
   const [draft, setDraft] = useState<Draft | null>(null);
   const [counting, setCounting] = useState(false);
+  const [changingPayday, setChangingPayday] = useState(false);
   const [notice, setNotice] = useState<NoticeContent | null>(null);
   const [dockHeight, setDockHeight] = useState(0);
   const [lastOldId] = useState(() => highestId(entries));
   const [restoredId, setRestoredId] = useState<number | null>(null);
-  const cycle = cycles(entries)[0]!;
+  const all = cycles(entries);
+  // Counted from the oldest, so a new salary doesn't change which one is on screen; null is the latest.
+  const [fromOldest, setFromOldest] = useState<number | null>(null);
+  const position = Math.min(fromOldest ?? all.length, all.length);
+  const cycle = all[all.length - position]!;
 
   const closeDraft = useCallback(() => setDraft(null), []);
   const closeCount = useCallback(() => setCounting(false), []);
+  const closePayday = useCallback(() => setChangingPayday(false), []);
   const clearNotice = useCallback(() => setNotice(null), []);
 
   function announce(text: string, undo?: () => Promise<unknown>) {
@@ -90,6 +97,7 @@ export function HomeScreen({ entries, payday, lastCount, today, apply }: Props) 
     } else {
       const added = await apply((ledger) => ledger.record(details));
       announce(`${what} saved`, () => apply((ledger) => ledger.remove(added)));
+      setFromOldest(null);
     }
     closeDraft();
   }
@@ -111,9 +119,14 @@ export function HomeScreen({ entries, payday, lastCount, today, apply }: Props) 
     closeCount();
   }
 
+  async function savePayday(day: number) {
+    await apply((ledger) => ledger.changePayday(day));
+    closePayday();
+  }
+
   // While a sheet is open, home steps back; pulling the sheet down brings it forward again.
   const pull = useSharedValue(0);
-  const sheetOpen = draft !== null || counting;
+  const sheetOpen = draft !== null || counting || changingPayday;
   const depth = useDerivedValue(() => withSpring(sheetOpen ? 1 : 0, GLIDE));
   const stepBack = useAnimatedStyle(() => {
     const amount = depth.get() * (1 - pull.get());
@@ -130,9 +143,16 @@ export function HomeScreen({ entries, payday, lastCount, today, apply }: Props) 
   const add = (category: string | null, amount = 0) =>
     open({ category, amount, day: toDay(new Date()), note: '' });
 
+  const addSalary = () =>
+    add(SALARY, entries.find(({ category }) => category === SALARY)?.amount);
+
   function openCount() {
     pull.set(0);
     setCounting(true);
+  }
+  function openPayday() {
+    pull.set(0);
+    setChangingPayday(true);
   }
 
   return (
@@ -153,8 +173,14 @@ export function HomeScreen({ entries, payday, lastCount, today, apply }: Props) 
                 payday={payday}
                 lastCount={lastCount}
                 onCount={openCount}
+                onSalary={addSalary}
+                onChangePayday={openPayday}
               />
-              <Breakdown cycle={cycle} />
+              <Breakdown
+                cycle={cycle}
+                onOlder={position > 1 ? () => setFromOldest(position - 1) : undefined}
+                onNewer={position < all.length ? () => setFromOldest(position + 1) : undefined}
+              />
             </View>
           }
           renderItem={({ item }) =>
@@ -196,6 +222,9 @@ export function HomeScreen({ entries, payday, lastCount, today, apply }: Props) 
           pull={pull}
           covered={draft !== null}
         />
+      )}
+      {changingPayday && (
+        <PaydaySheet payday={payday} onSave={savePayday} onClose={closePayday} pull={pull} />
       )}
       {draft && (
         <EntrySheet

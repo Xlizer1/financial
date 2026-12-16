@@ -2,6 +2,11 @@
 
 Versions follow [semantic versioning](https://semver.org). `package.json` holds the version; Android's version code is calculated from it.
 
+## 0.7.0
+
+- On payday the app asks for your salary, filled in from last time, and starts a new cycle.
+- Look back at where the money of earlier salaries went. Tap the date to change payday.
+
 ## 0.6.0
 
 - Count your money: whatever is missing gets a category, or is logged as "Don't know".
