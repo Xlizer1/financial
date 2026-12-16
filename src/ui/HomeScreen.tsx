@@ -1,11 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, {
-  useAnimatedStyle,
-  useDerivedValue,
-  useSharedValue,
-  withSpring,
-} from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Details } from '../application/ledger';
@@ -21,11 +16,12 @@ import { CountSheet } from './CountSheet';
 import { EntryRow } from './EntryRow';
 import { type Draft, EntrySheet } from './EntrySheet';
 import { dayLabel } from './labels';
-import { GLIDE, REFLOW } from './motion';
+import { REFLOW } from './motion';
 import { Notice, type NoticeContent } from './Notice';
 import { Txt } from './parts';
 import { PaydaySheet } from './PaydaySheet';
 import { ReminderOffer } from './ReminderOffer';
+import { useStepBack } from './Sheet';
 import { GUTTER, useColors } from './theme';
 import type { Apply } from './useLedger';
 import { useReminder } from './useReminder';
@@ -130,38 +126,15 @@ export function HomeScreen({ entries, payday, lastCount, today, apply, reminder 
     closePayday();
   }
 
-  // While a sheet is open, home steps back; pulling the sheet down brings it forward again.
-  const pull = useSharedValue(0);
   const sheetOpen = draft !== null || counting || changingPayday;
-  const depth = useDerivedValue(() => withSpring(sheetOpen ? 1 : 0, GLIDE));
-  const stepBack = useAnimatedStyle(() => {
-    const amount = depth.get() * (1 - pull.get());
-    return {
-      borderRadius: 28 * amount,
-      transform: [{ translateY: 10 * amount }, { scale: 1 - 0.07 * amount }],
-    };
-  });
+  const { pull, stepBack } = useStepBack(sheetOpen);
 
-  function open(next: Draft) {
-    if (!counting) pull.set(0);
-    setDraft(next);
-  }
   const add = (category: string | null, amount = 0) =>
-    open({ category, amount, day: toDay(new Date()), note: '' });
-
+    setDraft({ category, amount, day: toDay(new Date()), note: '' });
   const addSalary = () => add(SALARY, entries.find(({ category }) => category === SALARY)?.amount);
 
-  const openCount = useCallback(() => {
-    pull.set(0);
-    setCounting(true);
-  }, [pull]);
-  function openPayday() {
-    pull.set(0);
-    setChangingPayday(true);
-  }
-
   const { isOn: reminderIsOn, turnOn: turnReminderOn } = useReminder(reminder);
-  useEffect(() => reminder.onTapped(openCount), [reminder, openCount]);
+  useEffect(() => reminder.onTapped(() => setCounting(true)), [reminder]);
 
   return (
     <View style={styles.stage}>
@@ -180,9 +153,9 @@ export function HomeScreen({ entries, payday, lastCount, today, apply, reminder 
                 today={today}
                 payday={payday}
                 lastCount={lastCount}
-                onCount={openCount}
+                onCount={() => setCounting(true)}
                 onSalary={addSalary}
-                onChangePayday={openPayday}
+                onChangePayday={() => setChangingPayday(true)}
               />
               {reminderIsOn === false && <ReminderOffer onAccept={turnReminderOn} />}
               <Breakdown
@@ -197,7 +170,7 @@ export function HomeScreen({ entries, payday, lastCount, today, apply, reminder 
               <EntryRow
                 entry={item.entry}
                 isNew={item.entry.id > lastOldId || item.entry.id === restoredId}
-                onPress={() => open({ id: item.entry.id, ...toDetails(item.entry) })}
+                onPress={() => setDraft({ id: item.entry.id, ...toDetails(item.entry) })}
               />
             ) : (
               <Txt bold accessibilityRole="header" style={styles.day}>

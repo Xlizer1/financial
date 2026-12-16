@@ -16,6 +16,7 @@ import Animated, {
   SlideInDown,
   SlideOutDown,
   useAnimatedStyle,
+  useDerivedValue,
   useSharedValue,
   withSpring,
 } from 'react-native-reanimated';
@@ -40,6 +41,25 @@ type Props = {
   /** Another sheet lies on top, so screen readers should skip this one. */
   covered?: boolean;
 };
+
+/** Makes a screen step back while a sheet is open, and come forward as the sheet is pulled down. */
+export function useStepBack(sheetOpen: boolean) {
+  const pull = useSharedValue(0);
+  const depth = useDerivedValue(() => withSpring(sheetOpen ? 1 : 0, GLIDE));
+
+  useEffect(() => {
+    if (sheetOpen) pull.set(0);
+  }, [sheetOpen, pull]);
+
+  const stepBack = useAnimatedStyle(() => {
+    const amount = depth.get() * (1 - pull.get());
+    return {
+      borderRadius: 28 * amount,
+      transform: [{ translateY: 10 * amount }, { scale: 1 - 0.07 * amount }],
+    };
+  });
+  return { pull, stepBack };
+}
 
 /** Slides up from below, follows the finger, and closes when flicked or pulled down. */
 export function Sheet({ title, onClose, children, footer, pull, covered }: Props) {
@@ -119,12 +139,14 @@ export function Sheet({ title, onClose, children, footer, pull, covered }: Props
       <Animated.View
         entering={SlideInDown.springify().duration(GLIDE.duration).dampingRatio(GLIDE.dampingRatio)}
         exiting={SlideOutDown.duration(FADE + 40)}
-        onLayout={({ nativeEvent }) => height.set(nativeEvent.layout.height)}
         pointerEvents="box-none"
         style={[styles.slide, { paddingTop: insets.top + GUTTER }]}
       >
         <GestureDetector gesture={pan}>
-          <Animated.View style={[styles.sheet, { backgroundColor: colors.sheet }, followFinger]}>
+          <Animated.View
+            onLayout={({ nativeEvent }) => height.set(nativeEvent.layout.height)}
+            style={[styles.sheet, { backgroundColor: colors.sheet }, followFinger]}
+          >
             {header}
             <ScrollView
               onLayout={({ nativeEvent }) => setRoom(nativeEvent.layout.height)}
