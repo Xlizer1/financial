@@ -25,7 +25,16 @@ const config: ExpoConfig = {
   },
   plugins: [
     'expo-sqlite',
-    'expo-notifications',
+    ['expo-notifications', { icon: './assets/notification-icon.png', color: '#16241D' }],
+    [
+      'expo-splash-screen',
+      {
+        image: './assets/splash.png',
+        imageWidth: 288,
+        backgroundColor: '#EEF1EC',
+        dark: { image: './assets/splash-dark.png', backgroundColor: '#101713' },
+      },
+    ],
     'expo-status-bar',
     'expo-system-ui',
     [
