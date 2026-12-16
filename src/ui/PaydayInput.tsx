@@ -2,7 +2,7 @@ import { StyleSheet, TextInput, View } from 'react-native';
 
 import { parseDinar } from '../domain/dinar';
 import { Txt } from './parts';
-import { BOLD, useColors } from './theme';
+import { BOLD, REGULAR, useColors } from './theme';
 
 type Props = { value: number; onChange: (payday: number) => void };
 
@@ -23,7 +23,10 @@ export function PaydayInput({ value, onChange }: Props) {
         selectionColor={colors.ink}
         maxLength={2}
         maxFontSizeMultiplier={1.4}
-        style={[styles.input, { color: colors.ink, borderColor: colors.ink }]}
+        style={[
+          styles.input,
+          { color: colors.ink, borderColor: colors.ink, fontFamily: value ? BOLD : REGULAR },
+        ]}
       />
       {value > 31 && (
         <Txt size={14} color="alert" accessibilityLiveRegion="polite" style={styles.error}>
@@ -39,7 +42,6 @@ const styles = StyleSheet.create({
     minHeight: 56,
     padding: 0,
     borderBottomWidth: 1.5,
-    fontFamily: BOLD,
     fontSize: 32,
     includeFontPadding: false,
   },
