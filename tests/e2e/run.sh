@@ -7,11 +7,14 @@ results=$PWD/e2e-results
 mkdir -p "$results"
 trap 'adb logcat -d -t 5000 > "$results/logcat.txt" || true' EXIT
 
+# Carries on after a failure, so one run shows everything that is wrong.
+failed=()
 run() {
   local flow=$1; shift
-  (cd "$results" && maestro test --debug-output "$results/debug/$flow" --flatten-debug-output "$@" "$flows/$flow.yaml")
+  (cd "$results" && maestro test --debug-output "$results/debug/$flow" --flatten-debug-output "$@" "$flows/$flow.yaml") ||
+    failed+=("$flow $*")
 }
-set_clock() { adb shell "su 0 date $1" > /dev/null; adb shell am broadcast -a android.intent.action.TIME_SET > /dev/null; }
+set_clock() { adb shell "su 0 date $1 && su 0 am broadcast -a android.intent.action.TIME_SET" > /dev/null; }
 
 # A slow emulator's own "isn't responding" dialogs would cover the app.
 adb shell settings put global hide_error_dialogs 1
@@ -50,3 +53,8 @@ adb shell screenrecord --bit-rate 8000000 --time-limit 40 /sdcard/motion.mp4 &
 run motion
 wait
 adb pull /sdcard/motion.mp4 "$results/motion.mp4"
+
+if (( ${#failed[@]} )); then
+  printf 'Failed: %s\n' "${failed[@]}"
+  exit 1
+fi
