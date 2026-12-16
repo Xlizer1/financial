@@ -2,6 +2,10 @@
 
 Versions follow [semantic versioning](https://semver.org). `package.json` holds the version; Android's version code is calculated from it.
 
+## 0.9.0
+
+- The app has its logo, and a launch screen that fades into home.
+
 ## 0.8.0
 
 - A reminder every night at 21:30 that opens the count.
