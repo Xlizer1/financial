@@ -1,16 +1,34 @@
+import { SQLiteProvider, useSQLiteContext } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { useMemo } from 'react';
+import { StyleSheet } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import { createLedger } from './src/application/ledger';
+import { createSqliteLedgerStore, migrate } from './src/infrastructure/sqliteLedgerStore';
+import { Till } from './src/ui/Till';
+
+function ConnectedTill() {
+  const db = useSQLiteContext();
+  const ledger = useMemo(() => createLedger(createSqliteLedgerStore(db)), [db]);
+  return <Till ledger={ledger} />;
+}
 
 export default function App() {
   return (
-    <View style={styles.screen}>
-      <Text style={styles.title}>Till</Text>
-      <StatusBar style="auto" />
-    </View>
+    <GestureHandlerRootView style={styles.root}>
+      <SafeAreaProvider>
+        <KeyboardProvider>
+          <StatusBar style="auto" />
+          <SQLiteProvider databaseName="till.db" onInit={migrate}>
+            <ConnectedTill />
+          </SQLiteProvider>
+        </KeyboardProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  title: { fontFamily: 'IBMPlexSans_600SemiBold', fontSize: 56 },
-});
+const styles = StyleSheet.create({ root: { flex: 1 } });
