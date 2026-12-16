@@ -1,0 +1,27 @@
+appId: com.xlizer1.till
+name: Count and explain missing money
+---
+- runFlow:
+    file: start.yaml
+    env:
+      PAYDAY: '19'
+- tapOn: Count my money
+- tapOn:
+    id: amount
+- inputText: '88000'
+- takeScreenshot: 05-count
+- tapOn: Check
+- assertVisible: Missing
+- assertVisible: 12,000
+- takeScreenshot: 06-missing
+- tapOn: Snacks
+- tapOn: Clear
+- tapOn: Add 5,000
+- tapOn: Save 5,000
+- assertVisible: 7,000
+- tapOn: I don't know, log 7,000
+- assertVisible: Counted. Everything adds up.
+- assertVisible: 88,000
+- assertVisible: 'Last count: today'
+- assertVisible: Don't know, once, 7,000
+- takeScreenshot: 07-home

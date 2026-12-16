@@ -1,6 +1,16 @@
+# Shared first steps: a clean app with 100,000 and payday on the 19th.
 appId: com.xlizer1.till
-name: The app starts
 ---
-- launchApp
-- assertVisible: Till
-- takeScreenshot: start
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: Start with what you have
+    timeout: 60000
+- tapOn: Add 50,000
+- tapOn: Add 50,000
+- tapOn: Payday
+- inputText: ${PAYDAY}
+- tapOn: Start
+- extendedWaitUntil:
+    visible: 100,000
+    timeout: 15000

@@ -1,0 +1,66 @@
+appId: com.xlizer1.till
+name: Log, undo, edit and delete spending
+---
+- runFlow:
+    file: start.yaml
+    env:
+      PAYDAY: '19'
+- takeScreenshot: 01-home-empty
+- assertVisible: 10,000 a day until 19 Mar
+
+# Two taps
+- tapOn: Taxi
+- assertVisible: Save 5,000 now
+- takeScreenshot: 02-add
+- tapOn: Save 5,000 now
+- assertVisible: Taxi 5,000 saved
+- assertVisible: 95,000
+- tapOn: Undo
+- assertVisible: 100,000
+- assertNotVisible: Taxi, 5,000
+
+# Notes, typing with the keyboard open, and a comment
+- tapOn: Groceries
+- tapOn: Add 10,000
+- tapOn: Add 1,000
+- tapOn: Note
+- inputText: for the weekend
+- takeScreenshot: 03-keyboard
+- tapOn: Save 11,000
+- assertVisible: 89,000
+- assertVisible: Groceries, for the weekend, 11,000
+
+# Change the category
+- tapOn: Groceries, for the weekend, 11,000
+- tapOn: Change category
+- takeScreenshot: 04-categories
+- tapOn: Family
+- tapOn: Save 11,000
+- assertVisible: Changed to Family 11,000
+- assertVisible: Family, for the weekend, 11,000
+
+# Closing the app loses nothing
+- killApp
+- launchApp
+- extendedWaitUntil:
+    visible: 89,000
+    timeout: 30000
+- assertVisible: Family, once, 11,000
+
+# Pulling the sheet down closes it, and so does the back button
+- tapOn: Lunch
+- assertVisible: Note \(optional\)
+- swipe:
+    start: 50%, 45%
+    end: 50%, 90%
+    duration: 250
+- assertNotVisible: Note \(optional\)
+- tapOn: Lunch
+- assertVisible: Note \(optional\)
+- back
+- assertNotVisible: Note \(optional\)
+- assertVisible: 89,000
+
+- tapOn: Family, for the weekend, 11,000
+- tapOn: Delete
+- assertVisible: 100,000

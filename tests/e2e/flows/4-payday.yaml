@@ -1,0 +1,18 @@
+appId: com.xlizer1.till
+name: Salary on payday starts a new cycle
+---
+- launchApp
+- extendedWaitUntil:
+    visible: Salary arrived
+    timeout: 30000
+- takeScreenshot: 08-payday
+- tapOn: Salary arrived
+- tapOn:
+    id: amount
+- inputText: '500000'
+- tapOn: Save 500,000
+- assertVisible: 595,000
+- assertNotVisible: Salary arrived
+- assertVisible: .*a day until 10 Apr
+- tapOn: Earlier salary
+- assertVisible: 5,000 from 9 Mar to 10 Mar

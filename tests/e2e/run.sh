@@ -2,10 +2,45 @@
 # Installs the built APK on the running emulator and drives it with Maestro.
 set -euo pipefail
 
+flows=$PWD/tests/e2e/flows
 results=$PWD/e2e-results
 mkdir -p "$results"
-trap 'adb logcat -d -t 3000 > "$results/logcat.txt" || true' EXIT
+trap 'adb logcat -d -t 5000 > "$results/logcat.txt" || true' EXIT
 
+run() {
+  local flow=$1; shift
+  (cd "$results" && maestro test --debug-output "$results/debug/$flow" --flatten-debug-output "$@" "$flows/$flow.yaml")
+}
+set_clock() { adb shell "su 0 date $1" > /dev/null; adb shell am broadcast -a android.intent.action.TIME_SET > /dev/null; }
+
+# A slow emulator's own "isn't responding" dialogs would cover the app.
+adb shell settings put global hide_error_dialogs 1
+adb shell settings put global auto_time 0
+adb shell settings put system time_12_24 24
 adb install -r till-*.apk
-cd "$results"
-maestro test --debug-output "$results/debug" --flatten-debug-output ../tests/e2e/flows
+
+set_clock 030920002026.00 # 9 March 2026, 20:00
+run 1-spend
+run 2-count
+
+run 3-before-payday
+set_clock 031009002026.00
+run 4-payday
+
+run 5-reminder-on
+adb shell input keyevent KEYCODE_HOME
+set_clock 031021292026.40
+adb shell cmd statusbar expand-notifications
+run 6-reminder-tap
+
+adb shell cmd uimode night yes
+run looks -e LOOK=dark
+adb shell cmd uimode night no
+adb shell settings put system font_scale 1.8
+run looks -e LOOK=large-text
+adb shell settings put system font_scale 1.0
+adb shell wm size 720x1280
+adb shell wm density 320
+run looks -e LOOK=small-phone
+adb shell wm size reset
+adb shell wm density reset

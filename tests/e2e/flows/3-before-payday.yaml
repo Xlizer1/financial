@@ -1,0 +1,12 @@
+appId: com.xlizer1.till
+name: The day before payday
+---
+- runFlow:
+    file: start.yaml
+    env:
+      PAYDAY: '10'
+- assertVisible: 100,000 a day until 10 Mar
+- tapOn: Lunch
+- tapOn: Save 5,000 now
+- assertVisible: 95,000
+- assertNotVisible: Salary arrived
