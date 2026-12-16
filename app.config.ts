@@ -8,6 +8,7 @@ const fonts = 'node_modules/@expo-google-fonts/ibm-plex-sans';
 const config: ExpoConfig = {
   name: 'Till',
   slug: 'till',
+  owner: 'xlizer1',
   version,
   orientation: 'portrait',
   icon: './assets/icon.png',
@@ -23,6 +24,7 @@ const config: ExpoConfig = {
       monochromeImage: './assets/android-icon-monochrome.png',
     },
   },
+  extra: { eas: { projectId: 'c1bdd5a3-5911-465c-988a-adeffa117024' } },
   plugins: [
     'expo-sqlite',
     ['expo-notifications', { icon: './assets/notification-icon.png', color: '#16241D' }],
