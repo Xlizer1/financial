@@ -44,7 +44,9 @@ type Row = { key: string; day: Day } | { key: string; entry: Entry };
 function toRows(entries: Entry[]): Row[] {
   return entries.flatMap((entry, index) => {
     const row = { key: String(entry.id), entry };
-    return entry.day === entries[index - 1]?.day ? [row] : [{ key: entry.day, day: entry.day }, row];
+    return entry.day === entries[index - 1]?.day
+      ? [row]
+      : [{ key: entry.day, day: entry.day }, row];
   });
 }
 
@@ -147,8 +149,7 @@ export function HomeScreen({ entries, payday, lastCount, today, apply, reminder 
   const add = (category: string | null, amount = 0) =>
     open({ category, amount, day: toDay(new Date()), note: '' });
 
-  const addSalary = () =>
-    add(SALARY, entries.find(({ category }) => category === SALARY)?.amount);
+  const addSalary = () => add(SALARY, entries.find(({ category }) => category === SALARY)?.amount);
 
   const openCount = useCallback(() => {
     pull.set(0);

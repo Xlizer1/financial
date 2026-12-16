@@ -38,7 +38,12 @@ export function RollingNumber({ value, color = 'ink' }: { value: number; color?:
   const look = { color: colors[color], fontSize, lineHeight: Math.round(fontSize * 1.2) };
 
   return (
-    <View accessible accessibilityRole="text" accessibilityLabel={formatDinar(value)} style={styles.row}>
+    <View
+      accessible
+      accessibilityRole="text"
+      accessibilityLabel={formatDinar(value)}
+      style={styles.row}
+    >
       {characters.map((character, index) => {
         // Keyed from the right, so thousands stay thousands when the number gets shorter.
         const key = characters.length - index;

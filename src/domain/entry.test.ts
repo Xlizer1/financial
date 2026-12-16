@@ -31,7 +31,12 @@ test('the balance is money in minus spending', () => {
 });
 
 test('own categories join the list; the ones the app uses itself do not', () => {
-  const names = spendingCategories([entry('Gym', -1), entry('Gym', -1), entry(UNKNOWN, -1), entry(SALARY, 1)]);
+  const names = spendingCategories([
+    entry('Gym', -1),
+    entry('Gym', -1),
+    entry(UNKNOWN, -1),
+    entry(SALARY, 1),
+  ]);
   expect(names.filter((name) => name === 'Gym')).toHaveLength(1);
   expect(names).toContain('Electricity');
   expect(names).not.toContain(UNKNOWN);
@@ -51,8 +56,13 @@ test.each([
 
 test('usual amounts start with round ones, then follow the latest spending', () => {
   expect(usualAmounts([], 'Taxi')).toEqual([5_000, 10_000, 25_000]);
-  expect(usualAmounts([entry('Taxi', -4_000), entry('Lunch', -9_000)], 'Taxi')).toEqual([4_000, 5_000, 10_000]);
+  expect(usualAmounts([entry('Taxi', -4_000), entry('Lunch', -9_000)], 'Taxi')).toEqual([
+    4_000, 5_000, 10_000,
+  ]);
   expect(
-    usualAmounts([-4_000, -4_000, -3_000, -2_000, -1_000].map((amount) => entry('Taxi', amount)), 'Taxi'),
+    usualAmounts(
+      [-4_000, -4_000, -3_000, -2_000, -1_000].map((amount) => entry('Taxi', amount)),
+      'Taxi',
+    ),
   ).toEqual([2_000, 3_000, 4_000]);
 });

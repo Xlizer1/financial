@@ -10,7 +10,10 @@ export function openNodeDatabase(path = ':memory:'): Database {
   return {
     execAsync: async (sql: string) => db.exec(sql),
     getAllAsync: async (sql: string, ...values: unknown[]) =>
-      db.prepare(sql).all(...params(values)).map((row) => ({ ...row })),
+      db
+        .prepare(sql)
+        .all(...params(values))
+        .map((row) => ({ ...row })),
     getFirstAsync: async (sql: string, ...values: unknown[]) =>
       db.prepare(sql).get(...params(values)) ?? null,
     runAsync: async (sql: string, ...values: unknown[]) => {

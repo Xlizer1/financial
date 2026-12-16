@@ -1,5 +1,12 @@
 import { type ReactNode, useEffect, useState } from 'react';
-import { BackHandler, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import {
+  BackHandler,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
 import Animated, {
@@ -20,6 +27,7 @@ import { Press, Txt } from './parts';
 import { GUTTER, TAP_TARGET, useColors } from './theme';
 
 const FLICK_SPEED = 700;
+const HEADER_HEIGHT = 69;
 
 type Props = {
   title: string;
@@ -43,6 +51,7 @@ export function Sheet({ title, onClose, children, footer, pull, covered }: Props
   const drag = useSharedValue(0);
   const [room, setRoom] = useState(0);
   const [content, setContent] = useState(0);
+  const scrolls = content > room + 1;
 
   useEffect(() => {
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -54,6 +63,8 @@ export function Sheet({ title, onClose, children, footer, pull, covered }: Props
 
   const pan = usePanGesture({
     activeOffsetY: 8,
+    // Pull anywhere, except when that would fight with scrolling: then only the header counts.
+    hitSlop: scrolls ? { top: 0, height: HEADER_HEIGHT } : undefined,
     onUpdate: ({ translationY }) => {
       'worklet';
       // Pulling up meets resistance instead of a hard stop.
@@ -112,22 +123,24 @@ export function Sheet({ title, onClose, children, footer, pull, covered }: Props
         pointerEvents="box-none"
         style={[styles.slide, { paddingTop: insets.top + GUTTER }]}
       >
-        <Animated.View style={[styles.sheet, { backgroundColor: colors.sheet }, followFinger]}>
-          <GestureDetector gesture={pan}>{header}</GestureDetector>
-          <ScrollView
-            onLayout={({ nativeEvent }) => setRoom(nativeEvent.layout.height)}
-            onContentSizeChange={(_, size) => setContent(size)}
-            scrollEnabled={content > room + 1}
-            keyboardShouldPersistTaps="handled"
-            contentContainerStyle={styles.content}
-            style={styles.scroll}
-          >
-            {children}
-          </ScrollView>
-          <View style={[styles.footer, { paddingBottom: insets.bottom + 16 }]}>{footer}</View>
-          {/* Covers the gap when the sheet is pulled up or overshoots. */}
-          <View style={[styles.below, { backgroundColor: colors.sheet }]} />
-        </Animated.View>
+        <GestureDetector gesture={pan}>
+          <Animated.View style={[styles.sheet, { backgroundColor: colors.sheet }, followFinger]}>
+            {header}
+            <ScrollView
+              onLayout={({ nativeEvent }) => setRoom(nativeEvent.layout.height)}
+              onContentSizeChange={(_, size) => setContent(size)}
+              scrollEnabled={scrolls}
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={styles.content}
+              style={styles.scroll}
+            >
+              {children}
+            </ScrollView>
+            <View style={[styles.footer, { paddingBottom: insets.bottom + 16 }]}>{footer}</View>
+            {/* Covers the gap when the sheet is pulled up or overshoots. */}
+            <View style={[styles.below, { backgroundColor: colors.sheet }]} />
+          </Animated.View>
+        </GestureDetector>
       </Animated.View>
     </Animated.View>
   );
@@ -137,7 +150,7 @@ const styles = StyleSheet.create({
   scrim: { flex: 1, backgroundColor: 'rgba(0, 0, 0, 0.45)' },
   slide: { flex: 1, justifyContent: 'flex-end' },
   sheet: { flexShrink: 1, borderTopLeftRadius: 20, borderTopRightRadius: 20 },
-  header: { paddingHorizontal: GUTTER, paddingTop: 10 },
+  header: { minHeight: HEADER_HEIGHT, paddingHorizontal: GUTTER, paddingTop: 10 },
   handle: { alignSelf: 'center', width: 36, height: 5, borderRadius: 3 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 6 },
   title: { flex: 1 },

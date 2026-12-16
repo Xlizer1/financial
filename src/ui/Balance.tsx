@@ -32,7 +32,11 @@ export function Balance(props: Props) {
       {left < 0 && <Txt style={styles.below}>You logged more than you had. Count to fix it.</Txt>}
       {due && <Button label="Salary arrived" onPress={onSalary} style={styles.salary} />}
       {!due && left >= 0 && (
-        <Press accessibilityHint="Changes your payday" onPress={onChangePayday} style={styles.daily}>
+        <Press
+          accessibilityHint="Changes your payday"
+          onPress={onChangePayday}
+          style={styles.daily}
+        >
           <Txt>
             {formatDinar(perDay(entries, today, payday))} a day until{' '}
             <Txt style={styles.link}>{shortDate(nextPayday(entries, today, payday))}</Txt>
