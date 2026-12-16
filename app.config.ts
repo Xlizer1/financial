@@ -25,6 +25,7 @@ const config: ExpoConfig = {
   },
   plugins: [
     'expo-sqlite',
+    'expo-notifications',
     'expo-status-bar',
     'expo-system-ui',
     [
