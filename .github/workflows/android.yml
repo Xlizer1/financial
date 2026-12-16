@@ -49,7 +49,10 @@ jobs:
           SIGNING_KEYSTORE: ${{ secrets.SIGNING_KEYSTORE }}
           SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
       - name: Build the APK
-        run: ./gradlew :app:assembleRelease --no-daemon --console=plain -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64
+        # Twice, because now and then one of the many downloads fails.
+        run: |
+          build() { ./gradlew :app:assembleRelease --no-daemon --console=plain -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64; }
+          build || { sleep 30; build; }
         working-directory: android
       - name: Name the APK and confirm who signed it
         run: |
