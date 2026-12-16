@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
@@ -9,6 +9,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Details } from '../application/ledger';
+import type { Reminder } from '../application/reminder';
 import { cycles } from '../domain/cycle';
 import { type Day, toDay } from '../domain/day';
 import { formatDinar } from '../domain/dinar';
@@ -24,8 +25,10 @@ import { GLIDE, REFLOW } from './motion';
 import { Notice, type NoticeContent } from './Notice';
 import { Txt } from './parts';
 import { PaydaySheet } from './PaydaySheet';
+import { ReminderOffer } from './ReminderOffer';
 import { GUTTER, useColors } from './theme';
 import type { Apply } from './useLedger';
+import { useReminder } from './useReminder';
 
 type Props = {
   entries: Entry[];
@@ -33,6 +36,7 @@ type Props = {
   lastCount: Day | null;
   today: Day;
   apply: Apply;
+  reminder: Reminder;
 };
 type Row = { key: string; day: Day } | { key: string; entry: Entry };
 
@@ -53,7 +57,7 @@ const toDetails = ({ day, category, amount, note }: Entry): Details => ({
 
 const highestId = (entries: Entry[]) => Math.max(...entries.map((entry) => entry.id));
 
-export function HomeScreen({ entries, payday, lastCount, today, apply }: Props) {
+export function HomeScreen({ entries, payday, lastCount, today, apply, reminder }: Props) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -146,14 +150,17 @@ export function HomeScreen({ entries, payday, lastCount, today, apply }: Props) 
   const addSalary = () =>
     add(SALARY, entries.find(({ category }) => category === SALARY)?.amount);
 
-  function openCount() {
+  const openCount = useCallback(() => {
     pull.set(0);
     setCounting(true);
-  }
+  }, [pull]);
   function openPayday() {
     pull.set(0);
     setChangingPayday(true);
   }
+
+  const { isOn: reminderIsOn, turnOn: turnReminderOn } = useReminder(reminder);
+  useEffect(() => reminder.onTapped(openCount), [reminder, openCount]);
 
   return (
     <View style={styles.stage}>
@@ -176,6 +183,7 @@ export function HomeScreen({ entries, payday, lastCount, today, apply }: Props) 
                 onSalary={addSalary}
                 onChangePayday={openPayday}
               />
+              {reminderIsOn === false && <ReminderOffer onAccept={turnReminderOn} />}
               <Breakdown
                 cycle={cycle}
                 onOlder={position > 1 ? () => setFromOldest(position - 1) : undefined}
