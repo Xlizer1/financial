@@ -2,7 +2,6 @@ appId: com.xlizer1.till
 name: Turn the night reminder on
 ---
 - launchApp:
-    stopApp: false
     permissions:
       notifications: unset
 - scrollUntilVisible:

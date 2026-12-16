@@ -16,3 +16,5 @@ expo-env.d.ts
 *.key
 .env*
 credentials.json
+e2e-results*
+till-*.apk

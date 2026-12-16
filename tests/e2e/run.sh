@@ -5,7 +5,8 @@ set -euo pipefail
 flows=$PWD/tests/e2e/flows
 results=$PWD/e2e-results
 mkdir -p "$results"
-trap 'adb logcat -d -t 5000 > "$results/logcat.txt" || true' EXIT
+# Packed, because flow names may contain characters that GitHub refuses in file names.
+trap 'adb logcat -d -t 5000 > "$results/logcat.txt" || true; tar czf "$results.tar.gz" -C "$results" .' EXIT
 
 # Carries on after a failure, so one run shows everything that is wrong.
 failed=()

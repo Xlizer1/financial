@@ -107,7 +107,7 @@ jobs:
         if: always()
         with:
           name: end-to-end
-          path: e2e-results
+          path: e2e-results.tar.gz
           if-no-files-found: warn
 
   release:
