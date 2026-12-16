@@ -56,6 +56,7 @@ const styles = StyleSheet.create({
   field: { flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1.5 },
   input: {
     flex: 1,
+    minWidth: 0,
     minHeight: 56,
     padding: 0,
     fontSize: 32,

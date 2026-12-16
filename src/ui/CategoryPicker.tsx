@@ -76,6 +76,7 @@ const styles = StyleSheet.create({
   newRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 16 },
   input: {
     flex: 1,
+    minWidth: 0,
     minHeight: TAP_TARGET,
     padding: 0,
     borderBottomWidth: 1.5,

@@ -16,6 +16,7 @@ import type { Entry } from '../domain/entry';
 import { Balance } from './Balance';
 import { Breakdown } from './Breakdown';
 import { CategoryTiles } from './CategoryTiles';
+import { CountSheet } from './CountSheet';
 import { EntryRow } from './EntryRow';
 import { type Draft, EntrySheet } from './EntrySheet';
 import { dayLabel } from './labels';
@@ -25,7 +26,13 @@ import { Txt } from './parts';
 import { GUTTER, useColors } from './theme';
 import type { Apply } from './useLedger';
 
-type Props = { entries: Entry[]; payday: number; today: Day; apply: Apply };
+type Props = {
+  entries: Entry[];
+  payday: number;
+  lastCount: Day | null;
+  today: Day;
+  apply: Apply;
+};
 type Row = { key: string; day: Day } | { key: string; entry: Entry };
 
 /** The entries with a heading in front of each day. */
@@ -45,10 +52,11 @@ const toDetails = ({ day, category, amount, note }: Entry): Details => ({
 
 const highestId = (entries: Entry[]) => Math.max(...entries.map((entry) => entry.id));
 
-export function HomeScreen({ entries, payday, today, apply }: Props) {
+export function HomeScreen({ entries, payday, lastCount, today, apply }: Props) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const [draft, setDraft] = useState<Draft | null>(null);
+  const [counting, setCounting] = useState(false);
   const [notice, setNotice] = useState<NoticeContent | null>(null);
   const [dockHeight, setDockHeight] = useState(0);
   const [lastOldId] = useState(() => highestId(entries));
@@ -56,6 +64,7 @@ export function HomeScreen({ entries, payday, today, apply }: Props) {
   const cycle = cycles(entries)[0]!;
 
   const closeDraft = useCallback(() => setDraft(null), []);
+  const closeCount = useCallback(() => setCounting(false), []);
   const clearNotice = useCallback(() => setNotice(null), []);
 
   function announce(text: string, undo?: () => Promise<unknown>) {
@@ -96,9 +105,15 @@ export function HomeScreen({ entries, payday, today, apply }: Props) {
     closeDraft();
   }
 
+  async function settle(counted: number) {
+    await apply((ledger) => ledger.settle(counted, toDay(new Date())));
+    announce('Counted. Everything adds up.');
+    closeCount();
+  }
+
   // While a sheet is open, home steps back; pulling the sheet down brings it forward again.
   const pull = useSharedValue(0);
-  const sheetOpen = draft !== null;
+  const sheetOpen = draft !== null || counting;
   const depth = useDerivedValue(() => withSpring(sheetOpen ? 1 : 0, GLIDE));
   const stepBack = useAnimatedStyle(() => {
     const amount = depth.get() * (1 - pull.get());
@@ -109,8 +124,15 @@ export function HomeScreen({ entries, payday, today, apply }: Props) {
   });
 
   function open(next: Draft) {
-    pull.set(0);
+    if (!counting) pull.set(0);
     setDraft(next);
+  }
+  const add = (category: string | null, amount = 0) =>
+    open({ category, amount, day: toDay(new Date()), note: '' });
+
+  function openCount() {
+    pull.set(0);
+    setCounting(true);
   }
 
   return (
@@ -125,7 +147,13 @@ export function HomeScreen({ entries, payday, today, apply }: Props) {
           itemLayoutAnimation={REFLOW}
           ListHeaderComponent={
             <View style={[styles.header, { paddingTop: insets.top + 32 }]}>
-              <Balance entries={entries} today={today} payday={payday} />
+              <Balance
+                entries={entries}
+                today={today}
+                payday={payday}
+                lastCount={lastCount}
+                onCount={openCount}
+              />
               <Breakdown cycle={cycle} />
             </View>
           }
@@ -156,11 +184,19 @@ export function HomeScreen({ entries, payday, today, apply }: Props) {
           ]}
         >
           {notice && <Notice notice={notice} onGone={clearNotice} />}
-          <CategoryTiles
-            onPick={(category) => open({ category, amount: 0, day: toDay(new Date()), note: '' })}
-          />
+          <CategoryTiles onPick={add} />
         </View>
       </Animated.View>
+      {counting && (
+        <CountSheet
+          entries={entries}
+          onExplain={add}
+          onSettle={settle}
+          onClose={closeCount}
+          pull={pull}
+          covered={draft !== null}
+        />
+      )}
       {draft && (
         <EntrySheet
           draft={draft}
@@ -169,7 +205,7 @@ export function HomeScreen({ entries, payday, today, apply }: Props) {
           onSave={save}
           onDelete={remove}
           onClose={closeDraft}
-          pull={pull}
+          pull={counting ? undefined : pull}
         />
       )}
     </View>

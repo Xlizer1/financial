@@ -21,7 +21,13 @@ export function Till({ ledger }: { ledger: Ledger }) {
       )}
       {data &&
         (data.payday && data.entries.length > 0 ? (
-          <HomeScreen entries={data.entries} payday={data.payday} today={today} apply={apply} />
+          <HomeScreen
+            entries={data.entries}
+            payday={data.payday}
+            lastCount={data.lastCount}
+            today={today}
+            apply={apply}
+          />
         ) : (
           <StartScreen
             onStart={(money, payday) => apply((ledger) => ledger.start(money, payday, today))}
