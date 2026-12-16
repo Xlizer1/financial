@@ -102,7 +102,10 @@ export function Sheet({ title, onClose, children, footer, pull, covered }: Props
     },
   });
 
-  const aboveKeyboard = useAnimatedStyle(() => ({ paddingBottom: -keyboard.height.get() }));
+  // The footer already leaves room for the navigation bar, which the keyboard covers.
+  const aboveKeyboard = useAnimatedStyle(() => ({
+    paddingBottom: Math.max(0, -keyboard.height.get() - insets.bottom * keyboard.progress.get()),
+  }));
   const followFinger = useAnimatedStyle(() => ({ transform: [{ translateY: drag.get() }] }));
 
   const header = (
