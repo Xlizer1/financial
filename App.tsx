@@ -7,13 +7,14 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { createLedger } from './src/application/ledger';
+import { notificationReminder } from './src/infrastructure/notificationReminder';
 import { createSqliteLedgerStore, migrate } from './src/infrastructure/sqliteLedgerStore';
 import { Till } from './src/ui/Till';
 
 function ConnectedTill() {
   const db = useSQLiteContext();
   const ledger = useMemo(() => createLedger(createSqliteLedgerStore(db)), [db]);
-  return <Till ledger={ledger} />;
+  return <Till ledger={ledger} reminder={notificationReminder} />;
 }
 
 export default function App() {

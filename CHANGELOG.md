@@ -2,6 +2,10 @@
 
 Versions follow [semantic versioning](https://semver.org). `package.json` holds the version; Android's version code is calculated from it.
 
+## 0.8.0
+
+- A reminder every night at 21:30 that opens the count.
+
 ## 0.7.0
 
 - On payday the app asks for your salary, filled in from last time, and starts a new cycle.

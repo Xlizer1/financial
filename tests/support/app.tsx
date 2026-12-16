@@ -3,12 +3,14 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import App from '../../App';
 import { createLedger } from '../../src/application/ledger';
 import { createSqliteLedgerStore, migrate } from '../../src/infrastructure/sqliteLedgerStore';
+import { phone } from './expoNotifications';
 import { deleteDatabases, getDatabase } from './expoSqlite';
 
 /** The evening of Monday 9 March 2026, with a clean phone. */
 export function freshPhone() {
   beforeEach(() => {
     deleteDatabases();
+    phone.reset();
     jest.useFakeTimers({ now: new Date(2026, 2, 9, 20, 0), advanceTimers: true });
   });
   afterEach(() => jest.useRealTimers());

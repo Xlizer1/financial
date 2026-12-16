@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import type { Ledger } from '../application/ledger';
+import type { Reminder } from '../application/reminder';
 import { HomeScreen } from './HomeScreen';
 import { Txt } from './parts';
 import { StartScreen } from './StartScreen';
@@ -8,7 +9,7 @@ import { GUTTER, useColors } from './theme';
 import { useLedger } from './useLedger';
 
 /** The whole app: first the starting money, then home. */
-export function Till({ ledger }: { ledger: Ledger }) {
+export function Till({ ledger, reminder }: { ledger: Ledger; reminder: Reminder }) {
   const colors = useColors();
   const { data, failed, today, apply } = useLedger(ledger);
 
@@ -27,6 +28,7 @@ export function Till({ ledger }: { ledger: Ledger }) {
             lastCount={data.lastCount}
             today={today}
             apply={apply}
+            reminder={reminder}
           />
         ) : (
           <StartScreen

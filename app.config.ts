@@ -27,6 +27,7 @@ const config: ExpoConfig = {
   extra: { eas: { projectId: 'c1bdd5a3-5911-465c-988a-adeffa117024' } },
   plugins: [
     'expo-sqlite',
+    'expo-notifications',
     'expo-status-bar',
     'expo-system-ui',
     [
