@@ -20,7 +20,11 @@ test('two taps save a usual amount', async () => {
 
   expect(await screen.findByText('Taxi 5,000 saved')).toBeOnTheScreen();
   expect(screen.getByLabelText('75,000')).toBeOnTheScreen();
-  expect((await stored())[0]).toMatchObject({ category: 'Taxi', amount: -5_000, day: '2026-03-09' });
+  expect((await stored())[0]).toMatchObject({
+    category: 'Taxi',
+    amount: -5_000,
+    day: '2026-03-09',
+  });
 });
 
 test('an impatient double tap saves once', async () => {

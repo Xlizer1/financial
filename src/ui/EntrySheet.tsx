@@ -112,7 +112,12 @@ export function EntrySheet({ draft, entries, today, onSave, onDelete, onClose, p
         onChange={setAmount}
       />
       {!isStart && (
-        <DayStepper day={day} today={today} earliest={entries.at(-1)?.day ?? today} onChange={setDay} />
+        <DayStepper
+          day={day}
+          today={today}
+          earliest={entries.at(-1)?.day ?? today}
+          onChange={setDay}
+        />
       )}
       <View>
         <Txt color="soft">Note (optional)</Txt>

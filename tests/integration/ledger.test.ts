@@ -79,10 +79,13 @@ test('text that looks like SQL is stored as text', async () => {
   expect((await ledger.load()).entries).toMatchObject([{ category: "Dad's", note }]);
 });
 
-test.each([0, -5, 1.5, NaN, 1_000_000_000])('refuses the amount %p and saves nothing', async (amount) => {
-  await expect(spend('Taxi', amount)).rejects.toThrow(RangeError);
-  expect((await ledger.load()).entries).toEqual([]);
-});
+test.each([0, -5, 1.5, NaN, 1_000_000_000])(
+  'refuses the amount %p and saves nothing',
+  async (amount) => {
+    await expect(spend('Taxi', amount)).rejects.toThrow(RangeError);
+    expect((await ledger.load()).entries).toEqual([]);
+  },
+);
 
 test.each([0, 32, 1.5])('refuses payday %p', async (payday) => {
   await expect(ledger.start(1_000, payday, today)).rejects.toThrow(RangeError);

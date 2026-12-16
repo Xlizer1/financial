@@ -20,8 +20,7 @@ export const isMoneyIn = (category: string) => MONEY_IN_CATEGORIES.includes(cate
 export const signed = (category: string, amount: number) =>
   isMoneyIn(category) ? amount : -amount;
 
-export const balance = (entries: Entry[]) =>
-  entries.reduce((sum, entry) => sum + entry.amount, 0);
+export const balance = (entries: Entry[]) => entries.reduce((sum, entry) => sum + entry.amount, 0);
 
 /** Everything money can be spent on: the built-in categories, then the ones the user made. */
 export function spendingCategories(entries: Entry[]): string[] {

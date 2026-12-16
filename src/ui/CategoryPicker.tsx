@@ -1,13 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 
-import {
-  type Entry,
-  MONEY_IN,
-  resolveCategory,
-  SALARY,
-  spendingCategories,
-} from '../domain/entry';
+import { type Entry, MONEY_IN, resolveCategory, SALARY, spendingCategories } from '../domain/entry';
 import { Button, Press, Txt } from './parts';
 import { REGULAR, TAP_TARGET, useColors } from './theme';
 
