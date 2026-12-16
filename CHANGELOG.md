@@ -2,6 +2,11 @@
 
 Versions follow [semantic versioning](https://semver.org). `package.json` holds the version; Android's version code is calculated from it.
 
+## 0.3.0
+
+- Entries are stored on the phone in SQLite.
+- The nightly count logs any difference.
+
 ## 0.2.0
 
 - The rules: balance, categories, salary cycles, payday and the daily amount.
