@@ -11,7 +11,10 @@ module.exports = {
       testMatch: ['<rootDir>/tests/integration/**/*.test.{ts,tsx}'],
       resolver: 'react-native-reanimated/jest/resolver',
       setupFilesAfterEnv: ['<rootDir>/tests/support/setup.ts'],
-      moduleNameMapper: { '^expo-sqlite$': '<rootDir>/tests/support/expoSqlite' },
+      moduleNameMapper: {
+        '^expo-sqlite$': '<rootDir>/tests/support/expoSqlite',
+        '^expo-notifications$': '<rootDir>/tests/support/expoNotifications',
+      },
     },
   ],
 };
