@@ -92,6 +92,24 @@ export function Button({ label, outline, disabled, style, ...props }: ButtonProp
   );
 }
 
+type ArrowProps = { label: string; sign: '‹' | '›'; onPress?: () => void };
+
+/** Steps back or forward. Disabled when there is nowhere to go. */
+export function ArrowButton({ label, sign, onPress }: ArrowProps) {
+  return (
+    <Press
+      accessibilityLabel={label}
+      disabled={!onPress}
+      onPress={() => onPress?.()}
+      style={styles.arrow}
+    >
+      <Txt size={32} color={onPress ? 'ink' : 'line'}>
+        {sign}
+      </Txt>
+    </Press>
+  );
+}
+
 const styles = StyleSheet.create({
   text: { includeFontPadding: false, fontVariant: ['tabular-nums'] },
   button: {
@@ -103,4 +121,10 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   centered: { textAlign: 'center' },
+  arrow: {
+    minWidth: TAP_TARGET,
+    minHeight: TAP_TARGET,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });
