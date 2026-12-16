@@ -15,7 +15,7 @@ export function CategoryTiles({ onPick }: { onPick: (category: string | null) =>
           onPress={() => onPick(category)}
           style={[styles.tile, { borderColor: colors.line }]}
         >
-          <Txt bold={category !== null} numberOfLines={1} adjustsFontSizeToFit>
+          <Txt size={15} bold={category !== null} numberOfLines={1} adjustsFontSizeToFit>
             {category ?? 'More'}
           </Txt>
         </Press>
@@ -32,7 +32,7 @@ const styles = StyleSheet.create({
     minHeight: 56,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 4,
+    paddingHorizontal: 2,
     borderWidth: 1,
     borderRadius: 4,
   },

@@ -29,10 +29,12 @@ type Props = {
   footer?: ReactNode;
   /** How far the sheet is pulled down, from 0 to 1, for whatever lies behind it. */
   pull?: SharedValue<number>;
+  /** Another sheet lies on top, so screen readers should skip this one. */
+  covered?: boolean;
 };
 
 /** Slides up from below, follows the finger, and closes when flicked or pulled down. */
-export function Sheet({ title, onClose, children, footer, pull }: Props) {
+export function Sheet({ title, onClose, children, footer, pull, covered }: Props) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
@@ -87,7 +89,10 @@ export function Sheet({ title, onClose, children, footer, pull }: Props) {
   );
 
   return (
-    <Animated.View style={[StyleSheet.absoluteFill, aboveKeyboard]} accessibilityViewIsModal>
+    <Animated.View
+      importantForAccessibility={covered ? 'no-hide-descendants' : 'auto'}
+      style={[StyleSheet.absoluteFill, aboveKeyboard]}
+    >
       <Animated.View
         entering={FadeIn.duration(FADE)}
         exiting={FadeOut.duration(FADE)}

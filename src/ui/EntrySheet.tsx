@@ -56,6 +56,7 @@ export function EntrySheet({ draft, entries, today, onSave, onDelete, onClose, p
   const save = (value: number) => attempt(() => onSave({ category, amount: value, day, note }));
   const editing = draft.id !== undefined;
   const isStart = category === STARTING_MONEY;
+  const offersUsual = !editing && !isMoneyIn(category) && draft.amount === 0;
 
   return (
     <Sheet
@@ -89,7 +90,7 @@ export function EntrySheet({ draft, entries, today, onSave, onDelete, onClose, p
           <Txt style={styles.link}>Change category</Txt>
         </Press>
       )}
-      {!editing && !isMoneyIn(category) && draft.amount === 0 && (
+      {offersUsual && (
         <View style={styles.usual}>
           {usualAmounts(entries, category).map((usual) => (
             <Press
@@ -106,7 +107,7 @@ export function EntrySheet({ draft, entries, today, onSave, onDelete, onClose, p
         </View>
       )}
       <AmountInput
-        label={isMoneyIn(category) ? 'How much?' : 'Or tap the notes you paid with'}
+        label={offersUsual ? 'Or tap the notes you paid with' : 'How much?'}
         value={amount}
         onChange={setAmount}
       />

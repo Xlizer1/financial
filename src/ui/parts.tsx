@@ -19,7 +19,7 @@ import { tapFeedback } from './haptics';
 import { SNAP } from './motion';
 import { BOLD, type Colors, REGULAR, TAP_TARGET, useColors } from './theme';
 
-type TxtProps = TextProps & { size?: 14 | 16 | 20 | 32; bold?: boolean; color?: keyof Colors };
+type TxtProps = TextProps & { size?: 14 | 15 | 16 | 20 | 32; bold?: boolean; color?: keyof Colors };
 
 export function Txt({ size = 16, bold, color = 'ink', style, ...props }: TxtProps) {
   const colors = useColors();

@@ -4,14 +4,20 @@ import type { Day } from '../domain/day';
 import { formatDinar } from '../domain/dinar';
 import { balance, type Entry } from '../domain/entry';
 import { nextPayday, perDay } from '../domain/payday';
-import { shortDate } from './labels';
-import { Txt } from './parts';
+import { dayLabel, shortDate } from './labels';
+import { Button, Txt } from './parts';
 import { RollingNumber } from './RollingNumber';
 
-type Props = { entries: Entry[]; today: Day; payday: number };
+type Props = {
+  entries: Entry[];
+  today: Day;
+  payday: number;
+  lastCount: Day | null;
+  onCount: () => void;
+};
 
 /** What should be in the wallet, and how far it has to go. */
-export function Balance({ entries, today, payday }: Props) {
+export function Balance({ entries, today, payday, lastCount, onCount }: Props) {
   const left = balance(entries);
   return (
     <View>
@@ -27,10 +33,20 @@ export function Balance({ entries, today, payday }: Props) {
           </Txt>
         )}
       </View>
+      <View style={styles.count}>
+        <Button label="Count my money" outline={lastCount === today} onPress={onCount} />
+        {lastCount && (
+          <Txt size={14} color="soft" style={styles.lastCount}>
+            Last count: {dayLabel(lastCount, today).toLowerCase()}
+          </Txt>
+        )}
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   below: { marginTop: 4 },
+  count: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 24 },
+  lastCount: { flex: 1 },
 });
