@@ -6,6 +6,9 @@ import { toDay } from '../domain/day';
 
 type Data = Awaited<ReturnType<Ledger['load']>>;
 
+/** Makes a change, then shows what is stored. Rejects if it could not be saved. */
+export type Apply = <T>(change: (ledger: Ledger) => Promise<T>) => Promise<T>;
+
 /** What is stored, kept current on screen, and today's date. */
 export function useLedger(ledger: Ledger) {
   const [data, setData] = useState<Data | null>(null);
@@ -24,9 +27,8 @@ export function useLedger(ledger: Ledger) {
     return () => subscription.remove();
   }, []);
 
-  /** Makes a change, then shows what is stored. Rejects if it could not be saved. */
-  const apply = useCallback(
-    async <T>(change: (ledger: Ledger) => Promise<T>): Promise<T> => {
+  const apply: Apply = useCallback(
+    async (change) => {
       const result = await change(ledger);
       setData(await ledger.load());
       return result;

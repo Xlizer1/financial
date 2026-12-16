@@ -2,6 +2,12 @@
 
 Versions follow [semantic versioning](https://semver.org). `package.json` holds the version; Android's version code is calculated from it.
 
+## 0.5.0
+
+- Log spending in two taps, or by tapping the notes you paid with.
+- Change, delete and undo entries, log for an earlier day, and make your own categories.
+- Sheets follow your finger; digits, bars and rows animate.
+
 ## 0.4.0
 
 - First open asks for your money and payday.

@@ -2,7 +2,7 @@ import { StyleSheet, TextInput, View } from 'react-native';
 
 import { formatDinar, MAX_AMOUNT, NOTES, parseDinar } from '../domain/dinar';
 import { Press, Txt } from './parts';
-import { BOLD, NOTE_COLORS, ON_NOTE, TAP_TARGET, useColors } from './theme';
+import { BOLD, NOTE_COLORS, ON_NOTE, REGULAR, TAP_TARGET, useColors } from './theme';
 
 type Props = { label: string; value: number; onChange: (amount: number) => void };
 
@@ -24,7 +24,7 @@ export function AmountInput({ label, value, onChange }: Props) {
             selectionColor={colors.ink}
             maxLength={14}
             maxFontSizeMultiplier={1.4}
-            style={[styles.input, { color: colors.ink }]}
+            style={[styles.input, { color: colors.ink, fontFamily: value ? BOLD : REGULAR }]}
           />
           {value > 0 && (
             <Press onPress={() => onChange(0)} style={styles.clear}>
@@ -58,7 +58,6 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: 56,
     padding: 0,
-    fontFamily: BOLD,
     fontSize: 32,
     fontVariant: ['tabular-nums'],
     includeFontPadding: false,
