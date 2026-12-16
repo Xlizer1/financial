@@ -18,6 +18,14 @@ const config: ExpoConfig = {
     // Permanent: Android treats a different package as a different app, with its own data.
     package: 'com.xlizer1.till',
     versionCode: major * 10000 + minor * 100 + patch,
+    // For a reminder at 21:30 sharp. Google Play only allows USE_EXACT_ALARM for alarm and calendar
+    // apps, so remove it before publishing there; the reminder then comes a few minutes late.
+    permissions: ['android.permission.SCHEDULE_EXACT_ALARM', 'android.permission.USE_EXACT_ALARM'],
+    blockedPermissions: [
+      'android.permission.SYSTEM_ALERT_WINDOW',
+      'android.permission.READ_EXTERNAL_STORAGE',
+      'android.permission.WRITE_EXTERNAL_STORAGE',
+    ],
     adaptiveIcon: {
       backgroundColor: '#EEF1EC',
       foregroundImage: './assets/android-icon-foreground.png',
