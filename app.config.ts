@@ -1,4 +1,5 @@
 import type { ExpoConfig } from 'expo/config';
+import { AndroidConfig, withAndroidManifest } from 'expo/config-plugins';
 
 import { version } from './package.json';
 
@@ -59,4 +60,10 @@ const config: ExpoConfig = {
   ],
 };
 
-export default config;
+// Android 14 and later turn GWP-ASan, a memory checker, on for about 1% of app launches. It reads past
+// the end of the stacks that Hermes makes for itself, which crashes the app.
+export default withAndroidManifest(config, (mod) => {
+  const app = AndroidConfig.Manifest.getMainApplicationOrThrow(mod.modResults);
+  Object.assign(app.$, { 'android:gwpAsanMode': 'never' });
+  return mod;
+});
