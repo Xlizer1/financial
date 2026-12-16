@@ -7,6 +7,8 @@ name: The day before payday
       PAYDAY: '10'
 - assertVisible: 100,000 a day until 10 Mar
 - tapOn: Lunch
+- waitForAnimationToEnd:
+    timeout: 3000
 - tapOn: Save 5,000 now
 - assertVisible: 95,000
 - assertNotVisible: Salary arrived

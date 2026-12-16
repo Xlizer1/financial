@@ -7,12 +7,18 @@ name: Salary on payday starts a new cycle
     timeout: 30000
 - takeScreenshot: 08-payday
 - tapOn: Salary arrived
+- waitForAnimationToEnd:
+    timeout: 3000
 - tapOn:
     id: amount
 - inputText: '500000'
+- waitForAnimationToEnd:
+    timeout: 3000
 - tapOn: Save 500,000
 - assertVisible: 595,000
 - assertNotVisible: Salary arrived
 - assertVisible: .*a day until 10 Apr
+- waitForAnimationToEnd:
+    timeout: 3000
 - tapOn: Earlier salary
 - assertVisible: 5,000 from 9 Mar to 10 Mar

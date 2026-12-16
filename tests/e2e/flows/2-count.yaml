@@ -6,18 +6,28 @@ name: Count and explain missing money
     env:
       PAYDAY: '19'
 - tapOn: Count my money
+- waitForAnimationToEnd:
+    timeout: 3000
 - tapOn:
     id: amount
 - inputText: '88000'
 - takeScreenshot: 05-count
+- waitForAnimationToEnd:
+    timeout: 3000
 - tapOn: Check
+- waitForAnimationToEnd:
+    timeout: 3000
 - assertVisible: Missing
 - assertVisible: 12,000
 - takeScreenshot: 06-missing
 - tapOn: Snacks
+- waitForAnimationToEnd:
+    timeout: 3000
 - tapOn: Clear
 - tapOn: Add 5,000
 - tapOn: Save 5,000
+- waitForAnimationToEnd:
+    timeout: 3000
 - assertVisible: 7,000
 - tapOn: I don't know, log 7,000
 - assertVisible: Counted. Everything adds up.
