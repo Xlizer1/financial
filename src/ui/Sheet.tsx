@@ -1,0 +1,144 @@
+import { type ReactNode, useEffect, useState } from 'react';
+import { BackHandler, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
+import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
+import Animated, {
+  FadeIn,
+  FadeOut,
+  type SharedValue,
+  SlideInDown,
+  SlideOutDown,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+} from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { scheduleOnRN } from 'react-native-worklets';
+
+import { FADE, GLIDE } from './motion';
+import { Press, Txt } from './parts';
+import { GUTTER, TAP_TARGET, useColors } from './theme';
+
+const FLICK_SPEED = 700;
+
+type Props = {
+  title: string;
+  onClose: () => void;
+  children: ReactNode;
+  /** Stays visible below the scrolling part, above the keyboard. */
+  footer?: ReactNode;
+  /** How far the sheet is pulled down, from 0 to 1, for whatever lies behind it. */
+  pull?: SharedValue<number>;
+};
+
+/** Slides up from below, follows the finger, and closes when flicked or pulled down. */
+export function Sheet({ title, onClose, children, footer, pull }: Props) {
+  const colors = useColors();
+  const insets = useSafeAreaInsets();
+  const { height: windowHeight } = useWindowDimensions();
+  const keyboard = useReanimatedKeyboardAnimation();
+  const height = useSharedValue(windowHeight);
+  const drag = useSharedValue(0);
+  const [room, setRoom] = useState(0);
+  const [content, setContent] = useState(0);
+
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      onClose();
+      return true;
+    });
+    return () => subscription.remove();
+  }, [onClose]);
+
+  const pan = usePanGesture({
+    activeOffsetY: 8,
+    onUpdate: ({ translationY }) => {
+      'worklet';
+      // Pulling up meets resistance instead of a hard stop.
+      drag.set(translationY > 0 ? translationY : translationY / 8);
+      pull?.set(Math.max(0, translationY) / height.get());
+    },
+    onDeactivate: ({ velocityY, translationY }) => {
+      'worklet';
+      if (velocityY > FLICK_SPEED || translationY > height.get() / 3) {
+        scheduleOnRN(onClose);
+      } else {
+        drag.set(withSpring(0, { ...GLIDE, velocity: velocityY }));
+        pull?.set(withSpring(0, GLIDE));
+      }
+    },
+  });
+
+  const aboveKeyboard = useAnimatedStyle(() => ({ paddingBottom: -keyboard.height.get() }));
+  const followFinger = useAnimatedStyle(() => ({ transform: [{ translateY: drag.get() }] }));
+
+  const header = (
+    <View style={styles.header}>
+      <View style={[styles.handle, { backgroundColor: colors.line }]} />
+      <View style={styles.titleRow}>
+        <Txt size={20} bold accessibilityRole="header" style={styles.title}>
+          {title}
+        </Txt>
+        <Press onPress={onClose} style={styles.cancel}>
+          <Txt>Cancel</Txt>
+        </Press>
+      </View>
+    </View>
+  );
+
+  return (
+    <Animated.View style={[StyleSheet.absoluteFill, aboveKeyboard]} accessibilityViewIsModal>
+      <Animated.View
+        entering={FadeIn.duration(FADE)}
+        exiting={FadeOut.duration(FADE)}
+        style={StyleSheet.absoluteFill}
+      >
+        <Pressable
+          accessibilityLabel="Close"
+          importantForAccessibility="no"
+          onPress={onClose}
+          style={styles.scrim}
+        />
+      </Animated.View>
+      <Animated.View
+        entering={SlideInDown.springify().duration(GLIDE.duration).dampingRatio(GLIDE.dampingRatio)}
+        exiting={SlideOutDown.duration(FADE + 40)}
+        onLayout={({ nativeEvent }) => height.set(nativeEvent.layout.height)}
+        pointerEvents="box-none"
+        style={[styles.slide, { paddingTop: insets.top + GUTTER }]}
+      >
+        <Animated.View style={[styles.sheet, { backgroundColor: colors.sheet }, followFinger]}>
+          <GestureDetector gesture={pan}>{header}</GestureDetector>
+          <ScrollView
+            onLayout={({ nativeEvent }) => setRoom(nativeEvent.layout.height)}
+            onContentSizeChange={(_, size) => setContent(size)}
+            scrollEnabled={content > room + 1}
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={styles.content}
+            style={styles.scroll}
+          >
+            {children}
+          </ScrollView>
+          <View style={[styles.footer, { paddingBottom: insets.bottom + 16 }]}>{footer}</View>
+          {/* Covers the gap when the sheet is pulled up or overshoots. */}
+          <View style={[styles.below, { backgroundColor: colors.sheet }]} />
+        </Animated.View>
+      </Animated.View>
+    </Animated.View>
+  );
+}
+
+const styles = StyleSheet.create({
+  scrim: { flex: 1, backgroundColor: 'rgba(0, 0, 0, 0.45)' },
+  slide: { flex: 1, justifyContent: 'flex-end' },
+  sheet: { flexShrink: 1, borderTopLeftRadius: 20, borderTopRightRadius: 20 },
+  header: { paddingHorizontal: GUTTER, paddingTop: 10 },
+  handle: { alignSelf: 'center', width: 36, height: 5, borderRadius: 3 },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 6 },
+  title: { flex: 1 },
+  cancel: { minHeight: TAP_TARGET, justifyContent: 'center' },
+  scroll: { flexGrow: 0 },
+  content: { paddingHorizontal: GUTTER, paddingTop: 12, paddingBottom: 8, gap: 24 },
+  footer: { paddingHorizontal: GUTTER, paddingTop: 12 },
+  below: { position: 'absolute', top: '100%', left: 0, right: 0, height: 200 },
+});
