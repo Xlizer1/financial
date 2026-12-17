@@ -70,6 +70,7 @@ export function Sheet({ title, onClose, children, footer, pull, covered }: Props
   // How far below its resting place the sheet is: it starts off screen and springs up.
   const offset = useSharedValue(windowHeight);
   const grabbedAt = useSharedValue(0);
+  const touchedAt = useSharedValue(0);
   const [room, setRoom] = useState(0);
   const [content, setContent] = useState(0);
   const scrolls = content > room + 1;
@@ -88,6 +89,10 @@ export function Sheet({ title, onClose, children, footer, pull, covered }: Props
     activeOffsetY: 8,
     // Pull anywhere, except when that would fight with scrolling: then only the header counts.
     hitSlop: scrolls ? { top: 0, height: HEADER_HEIGHT } : undefined,
+    onBegin: ({ absoluteY }) => {
+      'worklet';
+      touchedAt.set(absoluteY);
+    },
     // Taking hold of it also works while it is still moving.
     onActivate: () => {
       'worklet';
@@ -100,9 +105,12 @@ export function Sheet({ title, onClose, children, footer, pull, covered }: Props
       offset.set(position > 0 ? position : position / 8);
       pull?.set(Math.max(0, position) / height.get());
     },
-    onDeactivate: ({ velocityY }) => {
+    onDeactivate: ({ velocityY, absoluteY }) => {
       'worklet';
-      if (velocityY > FLICK_SPEED || offset.get() > height.get() / 3) {
+      // Measured from touching down: translationY starts late when frames were dropped, and a quick
+      // pull would then look too short.
+      const pulled = grabbedAt.get() + absoluteY - touchedAt.get();
+      if (velocityY > FLICK_SPEED || pulled > height.get() / 3) {
         scheduleOnRN(onClose);
       } else {
         offset.set(withSpring(0, { ...GLIDE, velocity: velocityY }));
