@@ -49,10 +49,13 @@ jobs:
           SIGNING_KEYSTORE: ${{ secrets.SIGNING_KEYSTORE }}
           SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
       - name: Build the APK
-        # Twice, because now and then one of the many downloads fails.
+        # Three tries, because now and then a download server is down for a few minutes.
         run: |
-          build() { ./gradlew :app:assembleRelease --no-daemon --console=plain -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64; }
-          build || { sleep 30; build; }
+          for wait in 60 240 0; do
+            ./gradlew :app:assembleRelease --no-daemon --console=plain -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64 && exit
+            sleep $wait
+          done
+          exit 1
         working-directory: android
       - name: Name the APK and confirm who signed it
         run: |
