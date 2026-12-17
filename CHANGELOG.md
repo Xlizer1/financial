@@ -2,6 +2,15 @@
 
 Versions follow [semantic versioning](https://semver.org). `package.json` holds the version; Android's version code is calculated from it.
 
+## 1.0.0
+
+The first version to use every day.
+
+- Log spending in two taps, or by tapping the notes you paid with.
+- Count your money at night. Missing money gets a category, or is logged as "Don't know".
+- See where each salary went, and what you can spend per day until the next one.
+- A reminder every night at 21:30.
+
 ## 0.10.0
 
 - Fixed: opening the count from the reminder showed no sheet.
