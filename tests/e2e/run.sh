@@ -50,9 +50,11 @@ adb shell wm size reset
 adb shell wm density reset
 
 # A film of the animations, to look at by eye.
-adb shell screenrecord --bit-rate 8000000 --time-limit 40 /sdcard/motion.mp4 &
+sleep 5
+adb shell screenrecord --bit-rate 8000000 --time-limit 180 /sdcard/motion.mp4 &
 run motion
-wait
+adb shell pkill -INT screenrecord || true
+wait || true
 adb pull /sdcard/motion.mp4 "$results/motion.mp4"
 
 # Starting cold, over and over, with Android's memory checker asked to run every time.
