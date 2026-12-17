@@ -46,7 +46,7 @@ export function Balance(props: Props) {
       <View style={styles.count}>
         <Button label="Count my money" outline={due || lastCount === today} onPress={onCount} />
         {lastCount && (
-          <Txt size={14} color="soft" style={styles.lastCount}>
+          <Txt size={14} color="soft">
             Last count: {dayLabel(lastCount, today).toLowerCase()}
           </Txt>
         )}
@@ -60,6 +60,13 @@ const styles = StyleSheet.create({
   daily: { alignSelf: 'flex-start', minHeight: TAP_TARGET, justifyContent: 'center' },
   link: { textDecorationLine: 'underline' },
   salary: { marginTop: 16 },
-  count: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 12 },
-  lastCount: { flex: 1 },
+  // With large text the last count moves below the button.
+  count: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    columnGap: 16,
+    rowGap: 8,
+    marginTop: 12,
+  },
 });

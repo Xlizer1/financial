@@ -1,3 +1,4 @@
+import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -138,6 +139,8 @@ export function HomeScreen({ entries, payday, lastCount, today, apply, reminder 
 
   return (
     <View style={styles.stage}>
+      {/* The strip above a home that stepped back is black. */}
+      {sheetOpen && <StatusBar style="light" />}
       <Animated.View
         importantForAccessibility={sheetOpen ? 'no-hide-descendants' : 'auto'}
         style={[styles.home, { backgroundColor: colors.paper }, stepBack]}
