@@ -20,10 +20,10 @@ name: Count and explain missing money
 - assertVisible: Missing
 - assertVisible: 12,000
 - takeScreenshot: 06-missing
-# The first one is the tile on the home screen, behind the sheet.
+# Counted from the top: 0 is on the sheet, 1 is the tile on the home screen behind it.
 - tapOn:
     text: Snacks
-    index: 1
+    index: 0
 - waitForAnimationToEnd:
     timeout: 3000
 - tapOn: Clear
