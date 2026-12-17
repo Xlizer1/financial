@@ -2,6 +2,10 @@
 
 Versions follow [semantic versioning](https://semver.org). `package.json` holds the version; Android's version code is calculated from it.
 
+## 1.0.1
+
+- Fixed: a quick pull on a sheet could be ignored when the phone stuttered.
+
 ## 1.0.0
 
 The first version to use every day.
