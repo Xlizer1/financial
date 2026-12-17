@@ -48,9 +48,11 @@ adb shell wm density 320
 run looks -e LOOK=small-phone
 adb shell wm size reset
 adb shell wm density reset
+sleep 5
+
+run pull
 
 # A film of the animations, to look at by eye.
-sleep 5
 adb shell screenrecord --bit-rate 8000000 --time-limit 180 /sdcard/motion.mp4 &
 run motion
 adb shell pkill -INT screenrecord || true
