@@ -2,6 +2,14 @@
 
 Versions follow [semantic versioning](https://semver.org). `package.json` holds the version; Android's version code is calculated from it.
 
+## 0.10.0
+
+- Fixed: opening the count from the reminder showed no sheet.
+- Fixed: the keyboard covered the Start button.
+- Fixed: about 1 in 100 launches could crash on Android 14 and later.
+- The reminder comes at 21:30 sharp, and the app asks for fewer permissions.
+- Every main flow is tested on an Android emulator.
+
 ## 0.9.1
 
 - Sheets can be pulled down from anywhere, not only from the top.
