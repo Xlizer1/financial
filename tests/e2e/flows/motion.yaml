@@ -1,0 +1,24 @@
+appId: com.xlizer1.till
+name: Show the animations
+---
+- launchApp
+- extendedWaitUntil:
+    visible: You should have
+    timeout: 30000
+- tapOn: Taxi
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: Save 5,000 now
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: Undo
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: Lunch
+- waitForAnimationToEnd:
+    timeout: 3000
+- swipe:
+    start: 50%, 45%
+    end: 50%, 90%
+    duration: 400
+- assertVisible: You should have

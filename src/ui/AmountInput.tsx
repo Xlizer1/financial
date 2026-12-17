@@ -15,6 +15,7 @@ export function AmountInput({ label, value, onChange }: Props) {
         <Txt color="soft">{label}</Txt>
         <View style={[styles.field, { borderColor: colors.ink }]}>
           <TextInput
+            testID="amount"
             accessibilityLabel={label}
             inputMode="numeric"
             value={value ? formatDinar(value) : ''}

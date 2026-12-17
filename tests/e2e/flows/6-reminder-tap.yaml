@@ -1,0 +1,12 @@
+appId: com.xlizer1.till
+name: The reminder arrives at 21:30 and opens the count
+---
+- extendedWaitUntil:
+    visible: If something is missing.*
+    timeout: 120000
+- takeScreenshot: 09-reminder
+- tapOn: If something is missing.*
+- extendedWaitUntil:
+    visible: Count your money
+    timeout: 30000
+- assertVisible: Cash and card together

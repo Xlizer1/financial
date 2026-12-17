@@ -13,9 +13,9 @@ import Animated, {
   FadeIn,
   FadeOut,
   type SharedValue,
-  SlideInDown,
   SlideOutDown,
   useAnimatedStyle,
+  useDerivedValue,
   useSharedValue,
   withSpring,
 } from 'react-native-reanimated';
@@ -41,6 +41,25 @@ type Props = {
   covered?: boolean;
 };
 
+/** Makes a screen step back while a sheet is open, and come forward as the sheet is pulled down. */
+export function useStepBack(sheetOpen: boolean) {
+  const pull = useSharedValue(0);
+  const depth = useDerivedValue(() => withSpring(sheetOpen ? 1 : 0, GLIDE));
+
+  useEffect(() => {
+    if (sheetOpen) pull.set(0);
+  }, [sheetOpen, pull]);
+
+  const stepBack = useAnimatedStyle(() => {
+    const amount = depth.get() * (1 - pull.get());
+    return {
+      borderRadius: 28 * amount,
+      transform: [{ translateY: 10 * amount }, { scale: 1 - 0.07 * amount }],
+    };
+  });
+  return { pull, stepBack };
+}
+
 /** Slides up from below, follows the finger, and closes when flicked or pulled down. */
 export function Sheet({ title, onClose, children, footer, pull, covered }: Props) {
   const colors = useColors();
@@ -48,10 +67,14 @@ export function Sheet({ title, onClose, children, footer, pull, covered }: Props
   const { height: windowHeight } = useWindowDimensions();
   const keyboard = useReanimatedKeyboardAnimation();
   const height = useSharedValue(windowHeight);
-  const drag = useSharedValue(0);
+  // How far below its resting place the sheet is: it starts off screen and springs up.
+  const offset = useSharedValue(windowHeight);
+  const grabbedAt = useSharedValue(0);
   const [room, setRoom] = useState(0);
   const [content, setContent] = useState(0);
   const scrolls = content > room + 1;
+
+  useEffect(() => offset.set(withSpring(0, GLIDE)), [offset]);
 
   useEffect(() => {
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -65,25 +88,34 @@ export function Sheet({ title, onClose, children, footer, pull, covered }: Props
     activeOffsetY: 8,
     // Pull anywhere, except when that would fight with scrolling: then only the header counts.
     hitSlop: scrolls ? { top: 0, height: HEADER_HEIGHT } : undefined,
+    // Taking hold of it also works while it is still moving.
+    onActivate: () => {
+      'worklet';
+      grabbedAt.set(offset.get());
+    },
     onUpdate: ({ translationY }) => {
       'worklet';
+      const position = grabbedAt.get() + translationY;
       // Pulling up meets resistance instead of a hard stop.
-      drag.set(translationY > 0 ? translationY : translationY / 8);
-      pull?.set(Math.max(0, translationY) / height.get());
+      offset.set(position > 0 ? position : position / 8);
+      pull?.set(Math.max(0, position) / height.get());
     },
-    onDeactivate: ({ velocityY, translationY }) => {
+    onDeactivate: ({ velocityY }) => {
       'worklet';
-      if (velocityY > FLICK_SPEED || translationY > height.get() / 3) {
+      if (velocityY > FLICK_SPEED || offset.get() > height.get() / 3) {
         scheduleOnRN(onClose);
       } else {
-        drag.set(withSpring(0, { ...GLIDE, velocity: velocityY }));
+        offset.set(withSpring(0, { ...GLIDE, velocity: velocityY }));
         pull?.set(withSpring(0, GLIDE));
       }
     },
   });
 
-  const aboveKeyboard = useAnimatedStyle(() => ({ paddingBottom: -keyboard.height.get() }));
-  const followFinger = useAnimatedStyle(() => ({ transform: [{ translateY: drag.get() }] }));
+  // The footer already leaves room for the navigation bar, which the keyboard covers.
+  const aboveKeyboard = useAnimatedStyle(() => ({
+    paddingBottom: Math.max(0, -keyboard.height.get() - insets.bottom * keyboard.progress.get()),
+  }));
+  const position = useAnimatedStyle(() => ({ transform: [{ translateY: offset.get() }] }));
 
   const header = (
     <View style={styles.header}>
@@ -117,14 +149,15 @@ export function Sheet({ title, onClose, children, footer, pull, covered }: Props
         />
       </Animated.View>
       <Animated.View
-        entering={SlideInDown.springify().duration(GLIDE.duration).dampingRatio(GLIDE.dampingRatio)}
         exiting={SlideOutDown.duration(FADE + 40)}
-        onLayout={({ nativeEvent }) => height.set(nativeEvent.layout.height)}
         pointerEvents="box-none"
         style={[styles.slide, { paddingTop: insets.top + GUTTER }]}
       >
         <GestureDetector gesture={pan}>
-          <Animated.View style={[styles.sheet, { backgroundColor: colors.sheet }, followFinger]}>
+          <Animated.View
+            onLayout={({ nativeEvent }) => height.set(nativeEvent.layout.height)}
+            style={[styles.sheet, { backgroundColor: colors.sheet }, position]}
+          >
             {header}
             <ScrollView
               onLayout={({ nativeEvent }) => setRoom(nativeEvent.layout.height)}

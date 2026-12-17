@@ -1,0 +1,91 @@
+appId: com.xlizer1.till
+name: Log, undo, edit and delete spending
+---
+- runFlow:
+    file: start.yaml
+    env:
+      PAYDAY: '19'
+- takeScreenshot: 01-home-empty
+- assertVisible: 10,000 a day until 19 Mar
+
+# Two taps
+- tapOn: Taxi
+- waitForAnimationToEnd:
+    timeout: 3000
+- assertVisible: Save 5,000 now
+- takeScreenshot: 02-add
+- tapOn: Save 5,000 now
+- assertVisible: Taxi 5,000 saved
+- assertVisible: 95,000
+- tapOn: Undo
+- assertVisible: 100,000
+- assertNotVisible: Taxi, 5,000
+
+# Notes, typing with the keyboard open, and a comment
+- tapOn: Groceries
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: Add 10,000
+- tapOn: Add 1,000
+- tapOn: Note
+- inputText: for the weekend
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: 03-keyboard
+- tapOn: Save 11,000
+- assertVisible: 89,000
+- assertVisible: Groceries, for the weekend, 11,000
+
+# Change the category
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: Groceries, for the weekend, 11,000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: Change category
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: 04-categories
+# Counted from the top: 0 is on the sheet, 1 is the tile on the home screen behind it.
+- tapOn:
+    text: Family
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: Save 11,000
+- assertVisible: Changed to Family 11,000
+- assertVisible: Family, for the weekend, 11,000
+
+# Closing the app loses nothing
+- killApp
+- launchApp
+- extendedWaitUntil:
+    visible: 89,000
+    timeout: 30000
+- assertVisible: Family, once, 11,000
+
+# Pulling the sheet down closes it, and so does the back button
+- tapOn: Lunch
+- waitForAnimationToEnd:
+    timeout: 3000
+- assertVisible: Note \(optional\)
+- swipe:
+    start: 50%, 45%
+    end: 50%, 90%
+    duration: 250
+- assertNotVisible: Note \(optional\)
+- tapOn: Lunch
+- waitForAnimationToEnd:
+    timeout: 3000
+- assertVisible: Note \(optional\)
+- back
+- assertNotVisible: Note \(optional\)
+- assertVisible: 89,000
+
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: Family, for the weekend, 11,000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: Delete
+- assertVisible: 100,000

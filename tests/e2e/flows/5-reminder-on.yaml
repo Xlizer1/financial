@@ -1,0 +1,12 @@
+appId: com.xlizer1.till
+name: Turn the night reminder on
+---
+- launchApp:
+    permissions:
+      notifications: unset
+- scrollUntilVisible:
+    element: Remind me at 21:30
+    direction: UP
+- tapOn: Remind me at 21:30
+- tapOn: Allow
+- assertNotVisible: Remind me at 21:30

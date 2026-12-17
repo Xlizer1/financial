@@ -1,0 +1,22 @@
+appId: com.xlizer1.till
+name: Screens in ${LOOK}
+---
+- launchApp
+- extendedWaitUntil:
+    visible: You should have
+    timeout: 30000
+- takeScreenshot: look-${LOOK}-home
+- tapOn: Taxi
+- waitForAnimationToEnd:
+    timeout: 3000
+- assertVisible: Cancel
+- takeScreenshot: look-${LOOK}-add
+- back
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: Count my money
+- waitForAnimationToEnd:
+    timeout: 3000
+- assertVisible: Check
+- takeScreenshot: look-${LOOK}-count
+- back
