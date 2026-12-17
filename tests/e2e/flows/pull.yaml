@@ -1,0 +1,36 @@
+appId: com.xlizer1.till
+name: Pulling a sheet down closes it every time
+---
+- launchApp
+- extendedWaitUntil:
+    visible: You should have
+    timeout: 30000
+- repeat:
+    times: 10
+    commands:
+      - tapOn: Lunch
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - assertVisible: Note \(optional\)
+      - swipe:
+          start: 50%, 45%
+          end: 50%, 90%
+          duration: 250
+      - assertNotVisible: Note \(optional\)
+
+# A slow pull closes it too, but a small one springs back
+- tapOn: Lunch
+- waitForAnimationToEnd:
+    timeout: 3000
+- swipe:
+    start: 50%, 45%
+    end: 50%, 50%
+    duration: 800
+- waitForAnimationToEnd:
+    timeout: 3000
+- assertVisible: Note \(optional\)
+- swipe:
+    start: 50%, 45%
+    end: 50%, 80%
+    duration: 1000
+- assertNotVisible: Note \(optional\)
