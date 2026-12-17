@@ -46,7 +46,10 @@ name: Log, undo, edit and delete spending
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 04-categories
-- tapOn: Family
+# The first one is the tile on the home screen, behind the sheet.
+- tapOn:
+    text: Family
+    index: 1
 - waitForAnimationToEnd:
     timeout: 3000
 - tapOn: Save 11,000
